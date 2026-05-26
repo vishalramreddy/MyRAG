@@ -1,0 +1,10 @@
+langchain
+langchain-google-genai
+langchain-pinecone
+google-generativeai
+pinecone-client
+pypdf
+streamlit
+python-dotenv
+langchain-community
+langchain-text-splitters
