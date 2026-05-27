@@ -11,6 +11,8 @@ load_dotenv()
 # Intialize session state
 if "pdf_processed" not in st.session_state:
     st.session_state.pdf_processed = False
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
 
 # page config
 st.set_page_config(
@@ -22,7 +24,6 @@ st.write("Upload a Pdf and ask questions about it...")
 
 # upload pdf
 upload_file = st.file_uploader("Upload you pdf.",type="pdf")
-
 
 
 if upload_file is not None:
@@ -39,6 +40,14 @@ if upload_file is not None:
            store_in_pinecone(chunks)
            st.session_state.pdf_processed = True
         st.success(f"Pdf Processed successfully and {len(chunks)} chunks stored!...")
+    
+    # Display Chat history fro the session
+    for chat in st.session_state.chat_history:
+        with st.chat_message("User: "):
+            st.write(chat["Question"])
+        with st.chat_message("Halo: "):
+            st.write(chat["Answer"])
+
 
     # Question input
     Question = st.text_input("Ask a question about you document: ")
@@ -49,6 +58,12 @@ if upload_file is not None:
             answer = chain.invoke(Question)
         st.subheader("Answer: ")
         st.write(answer)
+
+        # Save the chat history to session state
+        st.session_state.chat_history.append({
+            "Question": Question,
+            "Answer": answer # Remember here the answer is declare insode with block but with block has no scope.
+        })
 
     # cleanup temp file from disk
     os.unlink(tmp_path)
